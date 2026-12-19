@@ -1,0 +1,18 @@
+name: Keep database awake
+
+# Atlas pauses free clusters after 30 days with no connections.
+# shortcut: GitHub disables schedules in public repos after 60 days without repo activity, re-enable in the Actions tab or move to a paid Atlas tier.
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # /api/jobs reads from MongoDB; /api/health does not. Retries cover Render's cold start.
+      - run: curl -fsS -o /dev/null --max-time 120 --retry 5 --retry-delay 15 --retry-all-errors "https://hireeasy-wlh1.onrender.com/api/jobs?limit=1"
